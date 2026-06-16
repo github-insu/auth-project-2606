@@ -1,0 +1,17 @@
+services:
+  auth-postgres14:
+    image: postgres:14
+    environment:
+      TZ: UTC
+      POSTGRES_DB: auth
+      POSTGRES_USER: ${POSTGRES_USER:-root}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-root}
+      POSTGRES_INITDB_ARGS: '--encoding=UTF-8 --lc-collate=C --lc-ctype=C'
+    ports:
+      - ${POSTGRES_PORT:-5432}:5432
+    restart: on-failure
+    volumes:
+      - volumes_auth_postgres14:/var/lib/postgresql/data
+
+volumes:
+  volumes_auth_postgres14:
