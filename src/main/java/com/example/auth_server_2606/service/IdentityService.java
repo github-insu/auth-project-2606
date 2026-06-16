@@ -1,9 +1,12 @@
 package com.example.auth_server_2606.service;
 
+import com.example.auth_server_2606.controller.dto.SignInRequest;
+import com.example.auth_server_2606.controller.dto.SignInResponse;
 import com.example.auth_server_2606.controller.dto.RegistryIdentityRequest;
 import com.example.auth_server_2606.controller.dto.RegistryIdentityResponse;
 import com.example.auth_server_2606.mapper.IdentityMapper;
 import com.example.auth_server_2606.repository.IdentityRepository;
+import com.example.auth_server_2606.service.exception.AuthenticationFailedException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -37,5 +40,21 @@ public class IdentityService {
         log.info("encoded password: {}", identity.getEncodedPassword());
 
         return identityMapper.toRegistryResponse(identityRepository.save(identity));
+    }
+
+    @Transactional
+    public SignInResponse signIn(SignInRequest request) {
+        Identity identityByEmail = identityRepository.findByEmail(request.email());
+        boolean isMatched = passwordEncoder.matches(request.rawPassword(), identityByEmail.getEncodedPassword());
+
+        if (!isMatched) {
+            log.info("sign-in 실패");
+            throw new AuthenticationFailedException();
+        }
+
+        // TODO: JWT Token 발행
+        log.info("sign-in 성공");
+
+        return identityMapper.toSignInResponse(identityByEmail);
     }
 }

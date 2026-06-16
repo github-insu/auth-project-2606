@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -16,7 +17,7 @@ import java.time.Instant;
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter
-@Table(name = "identities")
+@Table(name = "identities", indexes = @Index(name = "idx_identity_email", columnList = "email"))
 public class Identity {
 
     @Id
@@ -27,6 +28,6 @@ public class Identity {
     private String email;
     @Column(nullable = false)
     private String encodedPassword;
-    @Column(nullable = false)
+    @Column(nullable = false, updatable = false)
     Instant createdAt;
 }

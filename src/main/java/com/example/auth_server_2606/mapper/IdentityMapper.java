@@ -1,5 +1,6 @@
 package com.example.auth_server_2606.mapper;
 
+import com.example.auth_server_2606.controller.dto.SignInResponse;
 import com.example.auth_server_2606.controller.dto.RegistryIdentityResponse;
 import com.example.auth_server_2606.service.Identity;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,13 @@ public class IdentityMapper {
         return new RegistryIdentityResponse(
                 identity.getId(),
                 identity.getEmail(),
+                identity.getCreatedAt()
+        );
+    }
+
+    public SignInResponse toSignInResponse(Identity identity) {
+        return new SignInResponse(
+                identity.getId(),
                 identity.getCreatedAt()
         );
     }
