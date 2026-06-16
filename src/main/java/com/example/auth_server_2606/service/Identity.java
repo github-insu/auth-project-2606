@@ -1,6 +1,5 @@
 package com.example.auth_server_2606.service;
 
-import com.example.auth_server_2606.controller.dto.RegistryIdentityRequest;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
