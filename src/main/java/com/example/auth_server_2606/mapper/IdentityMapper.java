@@ -29,10 +29,9 @@ public class IdentityMapper {
         );
     }
 
-    public SignInResponse toSignInResponse(Identity identity) {
+    public SignInResponse toSignInResponse(String accessToken) {
         return new SignInResponse(
-                identity.getId(),
-                identity.getCreatedAt()
+                accessToken
         );
     }
 }

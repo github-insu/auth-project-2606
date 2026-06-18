@@ -1,0 +1,3 @@
+jwt:
+  access-token-expiration-in-seconds: 300 # 5분
+  secret-key: it-is-very-difficult-to-obtain-the-authentication-server's-secret-key

@@ -4,6 +4,7 @@ import com.example.auth_server_2606.controller.dto.SignInRequest;
 import com.example.auth_server_2606.controller.dto.SignInResponse;
 import com.example.auth_server_2606.controller.dto.RegistryIdentityRequest;
 import com.example.auth_server_2606.controller.dto.RegistryIdentityResponse;
+import com.example.auth_server_2606.jwt.JwtProvider;
 import com.example.auth_server_2606.mapper.IdentityMapper;
 import com.example.auth_server_2606.repository.IdentityRepository;
 import com.example.auth_server_2606.service.exception.AuthenticationFailedException;
@@ -25,6 +26,7 @@ public class IdentityService {
     private final Clock clock;
     private final PasswordEncoder passwordEncoder;
     private final IdentityMapper identityMapper;
+    private final JwtProvider jwtProvider;
 
     @Transactional
     public RegistryIdentityResponse registry(RegistryIdentityRequest request) {
@@ -37,24 +39,24 @@ public class IdentityService {
                 encodedPassword,
                 now
         );
-        log.info("encoded password: {}", identity.getEncodedPassword());
 
         return identityMapper.toRegistryResponse(identityRepository.save(identity));
     }
 
     @Transactional
     public SignInResponse signIn(SignInRequest request) {
-        Identity identityByEmail = identityRepository.findByEmail(request.email());
+        Identity identityByEmail = identityRepository.findByEmail(request.email())
+                .orElseThrow(() -> new AuthenticationFailedException("사용자가 없습니다."));
+
         boolean isMatched = passwordEncoder.matches(request.rawPassword(), identityByEmail.getEncodedPassword());
 
         if (!isMatched) {
-            log.info("sign-in 실패");
             throw new AuthenticationFailedException();
         }
 
-        // TODO: JWT Token 발행
-        log.info("sign-in 성공");
+        Instant now = Instant.now(clock);
+        String createdAccessToken = jwtProvider.createAccessToken(identityByEmail.getId(), now);
 
-        return identityMapper.toSignInResponse(identityByEmail);
+        return identityMapper.toSignInResponse(createdAccessToken);
     }
 }
