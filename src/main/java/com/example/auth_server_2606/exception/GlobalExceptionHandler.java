@@ -1,4 +1,4 @@
-package com.example.auth_server_2606.Exception;
+package com.example.auth_server_2606.exception;
 
 import com.example.auth_server_2606.service.exception.AuthenticationFailedException;
 import org.springframework.http.HttpStatus;

@@ -1,7 +1,15 @@
 package com.example.auth_server_2606.jwt;
 
+import com.example.auth_server_2606.jwt.exception.InvalidSignatureTokenException;
+import com.example.auth_server_2606.jwt.exception.InvalidTokenFormException;
+import com.example.auth_server_2606.jwt.exception.ExpiredTokenException;
+import com.example.auth_server_2606.service.IdentityRole;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.MalformedJwtException;
 import io.jsonwebtoken.security.Keys;
+import io.jsonwebtoken.security.SignatureException;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
@@ -32,11 +40,19 @@ public class JwtProvider {
                 .compact();
     }
 
-    public void validateAccessToken() {
-
-    }
-
-    public void parseAccessToken() {
-
+    public Claims extractPayloadBy(String token) {
+        try {
+            return Jwts.parser()
+                    .verifyWith(secretKey)
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload();
+        } catch (MalformedJwtException ex) {
+            throw new InvalidTokenFormException(ex);
+        } catch (SignatureException ex) {
+            throw new InvalidSignatureTokenException(ex);
+        } catch (ExpiredJwtException ex) {
+            throw new ExpiredTokenException(ex);
+        }
     }
 }
