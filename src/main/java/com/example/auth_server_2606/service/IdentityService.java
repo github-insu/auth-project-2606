@@ -55,7 +55,7 @@ public class IdentityService {
         }
 
         Instant now = Instant.now(clock);
-        String createdAccessToken = jwtProvider.createAccessToken(identityByEmail.getId(), now);
+        String createdAccessToken = jwtProvider.createAccessToken(identityByEmail.getId(), identityByEmail.getRole(), now);
 
         return identityMapper.toSignInResponse(createdAccessToken);
     }

@@ -3,6 +3,7 @@ package com.example.auth_server_2606.mapper;
 import com.example.auth_server_2606.controller.dto.SignInResponse;
 import com.example.auth_server_2606.controller.dto.RegistryIdentityResponse;
 import com.example.auth_server_2606.service.Identity;
+import com.example.auth_server_2606.service.IdentityRole;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -17,6 +18,7 @@ public class IdentityMapper {
                 null,
                 email,
                 encodedPassword,
+                IdentityRole.ROLE_USER,
                 now
         );
     }
@@ -25,6 +27,7 @@ public class IdentityMapper {
         return new RegistryIdentityResponse(
                 identity.getId(),
                 identity.getEmail(),
+                identity.getRole(),
                 identity.getCreatedAt()
         );
     }

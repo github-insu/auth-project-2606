@@ -20,13 +20,12 @@ public class JwtProvider {
         this.secretKey = Keys.hmacShaKeyFor(jwtProperties.getSecretKey().getBytes(StandardCharsets.UTF_8));
     }
 
-    // 책임: 생성, 검증, 파싱
-
-    public String createAccessToken(Long identityId, Instant now) {
+    public String createAccessToken(Long identityId, IdentityRole role, Instant now) {
         Instant expiredAt = now.plusSeconds(jwtProperties.getAccessTokenExpirationInSeconds());
 
         return Jwts.builder()
                 .subject(identityId.toString())
+                .claim("role", role)
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(expiredAt))
                 .signWith(secretKey)
