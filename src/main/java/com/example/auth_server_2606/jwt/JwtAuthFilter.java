@@ -12,6 +12,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -42,13 +43,15 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             } catch (InvalidTokenFormException e) {
                 // Access Token 형식이 아닌 상황
                 SecurityContextHolder.clearContext();
-            } catch (InvalidSignatureTokenException e) {
+                createJsonErrorMessage(response, HttpStatus.UNAUTHORIZED, "INVALID TOKEN FORM");
             } catch (InvalidTokenSignatureException e) {
                 // 변조 또는 서명키가 잘못된 상황
                 SecurityContextHolder.clearContext();
+                createJsonErrorMessage(response, HttpStatus.UNAUTHORIZED, "INVALID TOKEN SIGNATURE");
             } catch (ExpiredTokenException e) {
                 // Front에게 refresh token 전송해달라고 요청하기
                 SecurityContextHolder.clearContext();
+                createJsonErrorMessage(response, HttpStatus.UNAUTHORIZED, "EXPIRED TOKEN");
             }
         }
 

@@ -13,7 +13,8 @@ public class GlobalExceptionHandler {
             AuthenticationFailedException exception
     ) {
         return new ApiErrorResponse(
-                HttpStatus.UNAUTHORIZED,
+                HttpStatus.UNAUTHORIZED.value(),
+                HttpStatus.UNAUTHORIZED.name(),
                 "아이디 또는 비밀번호가 올바르지 않습니다."
         );
     }
