@@ -1,6 +1,7 @@
 package com.example.auth_server_2606.jwt;
 
-import com.example.auth_server_2606.jwt.exception.InvalidSignatureTokenException;
+import com.example.auth_server_2606.exception.ApiErrorResponse;
+import com.example.auth_server_2606.jwt.exception.InvalidTokenSignatureException;
 import com.example.auth_server_2606.jwt.exception.InvalidTokenFormException;
 import com.example.auth_server_2606.jwt.exception.ExpiredTokenException;
 import com.example.auth_server_2606.service.IdentityRole;
@@ -42,6 +43,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 // Access Token 형식이 아닌 상황
                 SecurityContextHolder.clearContext();
             } catch (InvalidSignatureTokenException e) {
+            } catch (InvalidTokenSignatureException e) {
                 // 변조 또는 서명키가 잘못된 상황
                 SecurityContextHolder.clearContext();
             } catch (ExpiredTokenException e) {

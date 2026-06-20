@@ -1,6 +1,6 @@
 package com.example.auth_server_2606.jwt;
 
-import com.example.auth_server_2606.jwt.exception.InvalidSignatureTokenException;
+import com.example.auth_server_2606.jwt.exception.InvalidTokenSignatureException;
 import com.example.auth_server_2606.jwt.exception.InvalidTokenFormException;
 import com.example.auth_server_2606.jwt.exception.ExpiredTokenException;
 import com.example.auth_server_2606.service.IdentityRole;
@@ -50,7 +50,7 @@ public class JwtProvider {
         } catch (MalformedJwtException ex) {
             throw new InvalidTokenFormException(ex);
         } catch (SignatureException ex) {
-            throw new InvalidSignatureTokenException(ex);
+            throw new InvalidTokenSignatureException(ex);
         } catch (ExpiredJwtException ex) {
             throw new ExpiredTokenException(ex);
         }
