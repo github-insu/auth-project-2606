@@ -8,20 +8,22 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class JwtProperties {
    private final Long accessTokenExpirationInSeconds;
    private final String secretKey;
+   private final Long refreshTokenExpirationInSeconds;
 
-   public JwtProperties(Long accessTokenExpirationInSeconds, String secretKey){
-       validateExpiration(accessTokenExpirationInSeconds);
+   public JwtProperties(Long accessTokenExpirationInSeconds, String secretKey, Long refreshTokenExpirationInSeconds){
+       validateExpiration(accessTokenExpirationInSeconds, refreshTokenExpirationInSeconds);
        validateSecretKey(secretKey);
        this.accessTokenExpirationInSeconds = accessTokenExpirationInSeconds;
        this.secretKey = secretKey;
+       this.refreshTokenExpirationInSeconds = refreshTokenExpirationInSeconds;
    }
 
-   public void validateExpiration(Long accessTokenExpirationInSeconds) {
-       if (accessTokenExpirationInSeconds == null) {
-           throw new IllegalArgumentException("Access Token의 만료 기간 입력은 필수입니다.");
+   public void validateExpiration(Long accessTokenExpirationInSeconds, Long refreshTokenExpirationInSeconds) {
+       if (accessTokenExpirationInSeconds == null && refreshTokenExpirationInSeconds == null) {
+           throw new IllegalArgumentException("Token의 만료 기간 입력은 필수입니다.");
        }
-       if (accessTokenExpirationInSeconds < 0) {
-           throw new IllegalArgumentException("음수 일 수 없습니다.");
+       if (accessTokenExpirationInSeconds < 0 && refreshTokenExpirationInSeconds < 0) {
+           throw new IllegalArgumentException("Token의 만료 기간은 음수 일 수 없습니다.");
        }
    }
 

@@ -4,9 +4,15 @@ import com.example.auth_server_2606.controller.dto.RegistryIdentityRequest;
 import com.example.auth_server_2606.controller.dto.RegistryIdentityResponse;
 import com.example.auth_server_2606.controller.dto.SignInRequest;
 import com.example.auth_server_2606.controller.dto.SignInResponse;
+import com.example.auth_server_2606.jwt.JwtProperties;
+import com.example.auth_server_2606.mapper.IdentityMapper;
 import com.example.auth_server_2606.service.IdentityService;
+import com.example.auth_server_2606.service.dto.SignInResult;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -18,6 +24,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class IdentityController {
 
     private final IdentityService identityService;
+    private final IdentityMapper identityMapper;
+    private final JwtProperties jwtProperties;
 
     @PostMapping("/identities")
     public RegistryIdentityResponse registry(@RequestBody @Valid RegistryIdentityRequest request) {
@@ -25,7 +33,25 @@ public class IdentityController {
     }
 
     @PostMapping("/auth/sign-in")
-    public SignInResponse signIn(@RequestBody @Valid SignInRequest request) {
-        return identityService.signIn(request);
+    public ResponseEntity<SignInResponse> signIn(@RequestBody @Valid SignInRequest request) {
+        SignInResult result = identityService.signIn(request);
+
+        ResponseCookie refreshTokenCookieHeader = buildRefreshCookieHeader(result.refreshToken());
+
+        SignInResponse body = identityMapper.toSignInResponse(result.accessToken());
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.SET_COOKIE, refreshTokenCookieHeader.toString())
+                .body(body);
+    }
+
+    private ResponseCookie buildRefreshCookieHeader(String refreshToken) {
+        return ResponseCookie.from("refreshToken", refreshToken)
+                .httpOnly(true)
+                .secure(false) // 현재 HTTP로 통신하므로 false 설정
+                .path("/")
+                .maxAge(jwtProperties.getRefreshTokenExpirationInSeconds())
+                .sameSite("Lax")
+                .build();
     }
 }

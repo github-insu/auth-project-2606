@@ -1,3 +1,4 @@
 jwt:
   access-token-expiration-in-seconds: 300 # 5분
   secret-key: it-is-very-difficult-to-obtain-the-authentication-server's-secret-key
+  refresh-token-expiration-in-seconds: 604800 # 7일

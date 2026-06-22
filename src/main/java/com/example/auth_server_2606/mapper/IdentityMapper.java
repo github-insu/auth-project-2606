@@ -4,6 +4,7 @@ import com.example.auth_server_2606.controller.dto.SignInResponse;
 import com.example.auth_server_2606.controller.dto.RegistryIdentityResponse;
 import com.example.auth_server_2606.service.Identity;
 import com.example.auth_server_2606.service.IdentityRole;
+import com.example.auth_server_2606.service.dto.SignInResult;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -36,5 +37,9 @@ public class IdentityMapper {
         return new SignInResponse(
                 accessToken
         );
+    }
+
+    public SignInResult toSignInResult(String accessToken, String refreshToken) {
+        return new SignInResult(accessToken, refreshToken);
     }
 }
