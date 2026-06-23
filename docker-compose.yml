@@ -13,5 +13,16 @@ services:
     volumes:
       - volumes_auth_postgres14:/var/lib/postgresql/data
 
+  auth_valkey:
+    image: docker.io/bitnami/valkey:7.2
+    ports:
+      - ${VALKEY_PORT:-6379}:6379
+    environment:
+      - ${VALKEY_PASSWORD:-root}
+    volumes:
+      - volume_auth-valkey:/bitnami/valkey/data
+
+
 volumes:
   volumes_auth_postgres14:
+  volume_auth-valkey:

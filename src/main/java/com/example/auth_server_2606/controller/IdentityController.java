@@ -1,5 +1,6 @@
 package com.example.auth_server_2606.controller;
 
+import com.example.auth_server_2606.controller.dto.RefreshResponse;
 import com.example.auth_server_2606.controller.dto.RegistryIdentityRequest;
 import com.example.auth_server_2606.controller.dto.RegistryIdentityResponse;
 import com.example.auth_server_2606.controller.dto.SignInRequest;
@@ -7,12 +8,15 @@ import com.example.auth_server_2606.controller.dto.SignInResponse;
 import com.example.auth_server_2606.jwt.JwtProperties;
 import com.example.auth_server_2606.mapper.IdentityMapper;
 import com.example.auth_server_2606.service.IdentityService;
+import com.example.auth_server_2606.service.dto.RefreshResult;
 import com.example.auth_server_2606.service.dto.SignInResult;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -40,7 +44,21 @@ public class IdentityController {
 
         SignInResponse body = identityMapper.toSignInResponse(result.accessToken());
 
-        return ResponseEntity.ok()
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .header(HttpHeaders.SET_COOKIE, refreshTokenCookieHeader.toString())
+                .body(body);
+    }
+
+    @PostMapping("/auth/refresh")
+    public ResponseEntity<RefreshResponse> refresh(@CookieValue("refreshToken") String refreshToken) {
+
+        RefreshResult result = identityService.refresh(refreshToken);
+
+        ResponseCookie refreshTokenCookieHeader = buildRefreshCookieHeader(result.newRefreshToken());
+
+        RefreshResponse body = identityMapper.toRefreshResponse(result.newAccessToken());
+
+        return ResponseEntity.status(HttpStatus.CREATED)
                 .header(HttpHeaders.SET_COOKIE, refreshTokenCookieHeader.toString())
                 .body(body);
     }

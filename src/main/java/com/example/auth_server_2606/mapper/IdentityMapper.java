@@ -1,9 +1,11 @@
 package com.example.auth_server_2606.mapper;
 
+import com.example.auth_server_2606.controller.dto.RefreshResponse;
 import com.example.auth_server_2606.controller.dto.SignInResponse;
 import com.example.auth_server_2606.controller.dto.RegistryIdentityResponse;
 import com.example.auth_server_2606.service.Identity;
 import com.example.auth_server_2606.service.IdentityRole;
+import com.example.auth_server_2606.service.dto.RefreshResult;
 import com.example.auth_server_2606.service.dto.SignInResult;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -41,5 +43,16 @@ public class IdentityMapper {
 
     public SignInResult toSignInResult(String accessToken, String refreshToken) {
         return new SignInResult(accessToken, refreshToken);
+    }
+
+    public RefreshResult toRefreshResult(String newAccessToken, String newRefreshToken) {
+        return new RefreshResult(
+                newAccessToken,
+                newRefreshToken
+        );
+    }
+
+    public RefreshResponse toRefreshResponse(String newAccessToken) {
+        return new RefreshResponse(newAccessToken);
     }
 }
