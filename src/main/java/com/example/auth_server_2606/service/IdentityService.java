@@ -67,7 +67,7 @@ public class IdentityService {
 
         // TODO: Event 처리
         String refreshTokenHash = refreshTokenGenerator.generateRefreshHash(createdRefreshToken);
-        valkeyRepository.saveRefreshToken(String.valueOf(identityByEmail.getId()), refreshTokenHash);
+        valkeyRepository.saveRefreshToken(refreshTokenHash, String.valueOf(identityByEmail.getId()));
 
         return identityMapper.toSignInResult(createdAccessToken, createdRefreshToken);
     }
