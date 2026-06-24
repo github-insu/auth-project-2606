@@ -23,8 +23,13 @@ public class SecurityConfig {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
-                .authorizeHttpRequests((authorize) -> authorize.
-                        anyRequest().permitAll());
+                .authorizeHttpRequests((authorize) -> authorize
+                        .requestMatchers(
+                                "/api/identities",
+                                "/api/auth/sign-in",
+                                "/api/auth/refresh"
+                        ).permitAll()
+                        .anyRequest().authenticated());
         return http.build();
     }
 }
