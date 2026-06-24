@@ -82,6 +82,10 @@ public class IdentityService {
             return;
         }
 
+        if (!identityId.equals(identityIdInCache)) {
+            throw new AuthenticationFailedException("사용자가 불일치합니다.");
+        }
+
         valkeyRepository.delete(refreshTokenHash);
         return;
     }
