@@ -18,7 +18,8 @@ services:
     ports:
       - ${VALKEY_PORT:-6379}:6379
     environment:
-      - ${VALKEY_PASSWORD:-root}
+      VALKEY_PASSWORD: ${VALKEY_PASSWORD:-root}
+    restart: on-failure
     volumes:
       - volume_auth-valkey:/bitnami/valkey/data
 
