@@ -18,7 +18,7 @@ public class ValkeyRepository {
     public void saveRefreshToken(String refreshTokenHash, String identityId) {
         valkeyTemplate.opsForValue().set(
                 PREFIX + refreshTokenHash,
-                refreshTokenHash,
+                identityId,
                 Duration.ofSeconds(jwtProperties.getRefreshTokenExpirationInSeconds())
         );
     }
