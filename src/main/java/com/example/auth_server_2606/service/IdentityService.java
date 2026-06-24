@@ -76,9 +76,9 @@ public class IdentityService {
 
         String identityId = SecurityContextHolder.getContext().getAuthentication().getName();
         String refreshTokenHash = refreshTokenGenerator.generateRefreshHash(refreshToken);
-        String refreshTokenInCache = valkeyRepository.findIdentityId(identityId);
+        String identityIdInCache = valkeyRepository.findIdentityId(refreshTokenHash);
 
-        if (refreshTokenInCache == null) {
+        if (identityIdInCache == null) {
             return;
         }
 
