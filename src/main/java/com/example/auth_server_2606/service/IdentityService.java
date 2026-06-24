@@ -13,6 +13,7 @@ import com.example.auth_server_2606.service.exception.AuthenticationFailedExcept
 import com.example.auth_server_2606.util.RefreshTokenGenerator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -69,6 +70,20 @@ public class IdentityService {
         valkeyRepository.saveRefreshToken(String.valueOf(identityByEmail.getId()), refreshTokenHash);
 
         return identityMapper.toSignInResult(createdAccessToken, createdRefreshToken);
+    }
+
+    public void signOut(String refreshToken) {
+
+        String identityId = SecurityContextHolder.getContext().getAuthentication().getName();
+        String refreshTokenHash = refreshTokenGenerator.generateRefreshHash(refreshToken);
+        String refreshTokenInCache = valkeyRepository.findIdentityId(identityId);
+
+        if (refreshTokenInCache == null) {
+            return;
+        }
+
+        valkeyRepository.delete(refreshTokenHash);
+        return;
     }
 
     public RefreshResult refresh(String refreshToken) {

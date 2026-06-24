@@ -49,6 +49,13 @@ public class IdentityController {
                 .body(body);
     }
 
+    @PostMapping("/auth/sign-out")
+    public ResponseEntity<Void> signOut(@CookieValue("refreshToken") String refreshToken) {
+        identityService.signOut(refreshToken);
+
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/auth/refresh")
     public ResponseEntity<RefreshResponse> refresh(@CookieValue("refreshToken") String refreshToken) {
 
