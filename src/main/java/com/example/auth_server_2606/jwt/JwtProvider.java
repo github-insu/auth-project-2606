@@ -3,7 +3,7 @@ package com.example.auth_server_2606.jwt;
 import com.example.auth_server_2606.jwt.exception.InvalidTokenSignatureException;
 import com.example.auth_server_2606.jwt.exception.InvalidTokenFormException;
 import com.example.auth_server_2606.jwt.exception.ExpiredTokenException;
-import com.example.auth_server_2606.service.IdentityRole;
+import com.example.auth_server_2606.auth.domain.identity.IdentityRole;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;

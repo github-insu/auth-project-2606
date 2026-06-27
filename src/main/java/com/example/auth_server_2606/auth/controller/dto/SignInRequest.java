@@ -1,4 +1,4 @@
-package com.example.auth_server_2606.controller.dto;
+package com.example.auth_server_2606.auth.controller.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;

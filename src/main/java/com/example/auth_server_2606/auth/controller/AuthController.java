@@ -1,44 +1,52 @@
-package com.example.auth_server_2606.controller;
+package com.example.auth_server_2606.auth.controller;
 
-import com.example.auth_server_2606.controller.dto.RefreshResponse;
-import com.example.auth_server_2606.controller.dto.RegistryIdentityRequest;
-import com.example.auth_server_2606.controller.dto.RegistryIdentityResponse;
-import com.example.auth_server_2606.controller.dto.SignInRequest;
-import com.example.auth_server_2606.controller.dto.SignInResponse;
+import com.example.auth_server_2606.auth.controller.dto.RefreshResponse;
+import com.example.auth_server_2606.auth.controller.dto.RegistryRequest;
+import com.example.auth_server_2606.auth.controller.dto.RegistryResponse;
+import com.example.auth_server_2606.auth.controller.dto.SignInRequest;
+import com.example.auth_server_2606.auth.controller.dto.SignInResponse;
+import com.example.auth_server_2606.auth.service.dto.RegistryResult;
 import com.example.auth_server_2606.jwt.JwtProperties;
-import com.example.auth_server_2606.mapper.IdentityMapper;
-import com.example.auth_server_2606.service.IdentityService;
-import com.example.auth_server_2606.service.dto.RefreshResult;
-import com.example.auth_server_2606.service.dto.SignInResult;
+import com.example.auth_server_2606.auth.mapper.IdentityMapper;
+import com.example.auth_server_2606.auth.service.AuthService;
+import com.example.auth_server_2606.auth.service.dto.RefreshResult;
+import com.example.auth_server_2606.auth.service.dto.SignInResult;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api")
-public class IdentityController {
+public class AuthController {
 
-    private final IdentityService identityService;
+    private final AuthService authService;
     private final IdentityMapper identityMapper;
     private final JwtProperties jwtProperties;
 
     @PostMapping("/identities")
-    public RegistryIdentityResponse registry(@RequestBody @Valid RegistryIdentityRequest request) {
-        return identityService.registry(request);
+    public RegistryResponse registry(@RequestBody @Valid RegistryRequest request) {
+        RegistryResult result = authService.registry(request);
+
+        return identityMapper.toRegistryResponse(result);
     }
 
     @PostMapping("/auth/sign-in")
     public ResponseEntity<SignInResponse> signIn(@RequestBody @Valid SignInRequest request) {
-        SignInResult result = identityService.signIn(request);
+        SignInResult result = authService.signIn(request);
 
         ResponseCookie refreshTokenCookieHeader = buildRefreshCookieHeader(result.refreshToken());
 
@@ -50,16 +58,17 @@ public class IdentityController {
     }
 
     @PostMapping("/auth/sign-out")
-    public ResponseEntity<Void> signOut(@CookieValue("refreshToken") String refreshToken) {
-        identityService.signOut(refreshToken);
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void signOut(@AuthenticationPrincipal Long identityId,
+                        @CookieValue("refreshToken") String refreshToken) {
 
-        return ResponseEntity.noContent().build();
+        authService.signOut(identityId, refreshToken);
     }
 
     @PostMapping("/auth/refresh")
     public ResponseEntity<RefreshResponse> refresh(@CookieValue("refreshToken") String refreshToken) {
 
-        RefreshResult result = identityService.refresh(refreshToken);
+        RefreshResult result = authService.refresh(refreshToken);
 
         ResponseCookie refreshTokenCookieHeader = buildRefreshCookieHeader(result.newRefreshToken());
 

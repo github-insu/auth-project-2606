@@ -1,4 +1,4 @@
-package com.example.auth_server_2606.service.exception;
+package com.example.auth_server_2606.auth.service.exception;
 
 public class AuthenticationFailedException extends RuntimeException{
 

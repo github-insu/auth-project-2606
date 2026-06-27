@@ -1,4 +1,4 @@
-package com.example.auth_server_2606.service.dto;
+package com.example.auth_server_2606.auth.service.dto;
 
 public record RefreshResult(
         String newAccessToken,

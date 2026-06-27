@@ -1,4 +1,4 @@
-package com.example.auth_server_2606.repository;
+package com.example.auth_server_2606.auth.repository;
 
 import com.example.auth_server_2606.jwt.JwtProperties;
 import lombok.RequiredArgsConstructor;
@@ -15,21 +15,21 @@ public class ValkeyRepository {
     private final RedisTemplate<String, String> valkeyTemplate;
     private final JwtProperties jwtProperties;
 
-    public void saveRefreshToken(String refreshTokenHash, String identityId) {
+    public void saveRefreshToken(String hashedRefreshToken, String identityId) {
         valkeyTemplate.opsForValue().set(
-                PREFIX + refreshTokenHash,
+                PREFIX + hashedRefreshToken,
                 identityId,
                 Duration.ofSeconds(jwtProperties.getRefreshTokenExpirationInSeconds())
         );
     }
 
-    public String findIdentityId(String refreshTokenHash) {
+    public String findIdentityId(String hashedRefreshToken) {
         return valkeyTemplate.opsForValue().get(
-                PREFIX + refreshTokenHash
+                PREFIX + hashedRefreshToken
         );
     }
 
-    public void delete(String refreshTokenHash) {
-        valkeyTemplate.delete(PREFIX + refreshTokenHash);
+    public void delete(String hashedRefreshToken) {
+        valkeyTemplate.delete(PREFIX + hashedRefreshToken);
     }
 }

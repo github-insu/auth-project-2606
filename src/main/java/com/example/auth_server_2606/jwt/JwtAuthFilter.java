@@ -4,7 +4,6 @@ import com.example.auth_server_2606.exception.ApiErrorResponse;
 import com.example.auth_server_2606.jwt.exception.InvalidTokenSignatureException;
 import com.example.auth_server_2606.jwt.exception.InvalidTokenFormException;
 import com.example.auth_server_2606.jwt.exception.ExpiredTokenException;
-import com.example.auth_server_2606.service.IdentityRole;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

@@ -1,6 +1,6 @@
 package com.example.auth_server_2606.exception;
 
-import com.example.auth_server_2606.service.exception.AuthenticationFailedException;
+import com.example.auth_server_2606.auth.service.exception.AuthenticationFailedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;

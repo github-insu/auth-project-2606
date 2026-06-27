@@ -1,4 +1,4 @@
-package com.example.auth_server_2606.util;
+package com.example.auth_server_2606.jwt;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.token.Sha512DigestUtils;
@@ -21,7 +21,7 @@ public final class RefreshTokenGenerator {
         return base64Encoder.encodeToString(randomBytes);
     }
 
-    public String generateRefreshHash(String refreshToken) {
+    public String generateHashedRefreshToken(String refreshToken) {
         return Sha512DigestUtils.shaHex(refreshToken);
     }
 }
