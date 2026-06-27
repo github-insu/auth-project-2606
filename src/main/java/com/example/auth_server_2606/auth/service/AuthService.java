@@ -2,7 +2,6 @@ package com.example.auth_server_2606.auth.service;
 
 import com.example.auth_server_2606.auth.controller.dto.RegistryRequest;
 import com.example.auth_server_2606.auth.controller.dto.SignInRequest;
-import com.example.auth_server_2606.auth.domain.credential.EmailPasswordCredential;
 import com.example.auth_server_2606.auth.domain.credential.vo.Email;
 import com.example.auth_server_2606.auth.domain.credential.vo.Password;
 import com.example.auth_server_2606.auth.mapper.IdentityMapper;
