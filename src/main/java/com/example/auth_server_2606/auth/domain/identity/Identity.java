@@ -1,5 +1,6 @@
 package com.example.auth_server_2606.auth.domain.identity;
 
+import java.time.Instant;
 import java.util.Objects;
 
 public class Identity {
@@ -7,27 +8,38 @@ public class Identity {
     private Long id;
     private IdentityRole role;
     private IdentityStatus status;
+    private final Instant createdAt;
+    private Instant updatedAt;
+    private Instant lastSignInAt;
 
-    private Identity(Long id, IdentityRole role, IdentityStatus status) {
-        Objects.requireNonNull(id);
+    private Identity(Long id, IdentityRole role, IdentityStatus status, Instant createdAt, Instant updatedAt, Instant lastSignInAt) {
         Objects.requireNonNull(role);
+        Objects.requireNonNull(status);
+        Objects.requireNonNull(createdAt);
+        Objects.requireNonNull(updatedAt);
         this.id = id;
         this.role = role;
         this.status = status;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+        this.lastSignInAt = lastSignInAt;
     }
 
-    public static Identity create() {
-        return new Identity(null, IdentityRole.ROLE_USER, IdentityStatus.ACTIVE);
+    public static Identity create(Instant now) {
+        return new Identity(null, IdentityRole.ROLE_USER, IdentityStatus.ACTIVE, now, now, null);
     }
 
-    public static Identity restore(Long id, IdentityRole role, IdentityStatus status) {
+    public static Identity restore(Long id, IdentityRole role, IdentityStatus status, Instant createdAt, Instant updatedAt, Instant lastSignInAt) {
         Objects.requireNonNull(id);
         Objects.requireNonNull(role);
         Objects.requireNonNull(status);
-        return new Identity(id, role, status);
+        Objects.requireNonNull(createdAt);
+        Objects.requireNonNull(updatedAt);
+        Objects.requireNonNull(lastSignInAt);
+        return new Identity(id, role, status, createdAt, updatedAt, lastSignInAt);
     }
 
-    public long getId() {
+    public Long getId() {
         return id;
     }
 
@@ -37,6 +49,18 @@ public class Identity {
 
     public IdentityStatus getStatus() {
         return status;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public Instant getLastSignInAt() {
+        return lastSignInAt;
     }
 
     // TODO: role과 status 변화 메서드 생성하기

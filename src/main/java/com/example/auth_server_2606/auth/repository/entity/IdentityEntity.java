@@ -1,5 +1,6 @@
 package com.example.auth_server_2606.auth.repository.entity;
 
+import com.example.auth_server_2606.auth.domain.identity.Identity;
 import com.example.auth_server_2606.auth.domain.identity.IdentityRole;
 import com.example.auth_server_2606.auth.domain.identity.IdentityStatus;
 import jakarta.persistence.Column;
@@ -14,6 +15,8 @@ import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+
+import java.time.Instant;
 
 @Entity
 @Getter
@@ -31,11 +34,25 @@ public class IdentityEntity {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private IdentityStatus status;
+    @Column(updatable = false)
+    Instant createdAt;
+    Instant updatedAt;
+    Instant lastSignInAt;
 
-    public static IdentityEntity create() {
-        return new IdentityEntity(null, IdentityRole.ROLE_USER, IdentityStatus.ACTIVE);
+    public static IdentityEntity from(Identity identity) {
+        Long id = (identity.getId() != null) ? identity.getId() : null;
+
+        return new IdentityEntity(
+                id,
+                identity.getRole(),
+                identity.getStatus(),
+                identity.getCreatedAt(),
+                identity.getUpdatedAt(),
+                identity.getLastSignInAt()
+        );
     }
-    public static IdentityEntity restore(Long id, IdentityRole role, IdentityStatus status) {
-        return new IdentityEntity(id, role, status);
+
+    public void updateLastSignInAt(Instant now) {
+        this.lastSignInAt = now;
     }
 }

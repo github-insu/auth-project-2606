@@ -4,6 +4,7 @@ import com.example.auth_server_2606.auth.controller.dto.RegistryRequest;
 import com.example.auth_server_2606.auth.controller.dto.SignInRequest;
 import com.example.auth_server_2606.auth.domain.credential.vo.Email;
 import com.example.auth_server_2606.auth.domain.credential.vo.Password;
+import com.example.auth_server_2606.auth.domain.identity.Identity;
 import com.example.auth_server_2606.auth.mapper.IdentityMapper;
 import com.example.auth_server_2606.auth.repository.EmailPasswordCredentialRepository;
 import com.example.auth_server_2606.auth.repository.IdentityRepository;
@@ -14,6 +15,7 @@ import com.example.auth_server_2606.auth.service.dto.RefreshResult;
 import com.example.auth_server_2606.auth.service.dto.RegistryResult;
 import com.example.auth_server_2606.auth.service.dto.SignInResult;
 import com.example.auth_server_2606.auth.service.exception.AuthenticationFailedException;
+import com.example.auth_server_2606.auth.service.exception.RefreshTokenStorageException;
 import com.example.auth_server_2606.jwt.JwtProvider;
 import com.example.auth_server_2606.jwt.RefreshTokenGenerator;
 import lombok.RequiredArgsConstructor;
@@ -44,18 +46,17 @@ public class AuthService {
 
         Email email = Email.of(request.email());
         Password rawPassword = Password.of(request.rawPassword());
-
         String hashedPassword = passwordEncoder.encode(rawPassword.value());
         Instant now = Instant.now(clock);
 
-        IdentityEntity identityEntity = IdentityEntity.create();
+        Identity identity = Identity.create(now);
+        IdentityEntity identityEntity = IdentityEntity.from(identity);
         IdentityEntity savedIdentityEntity = identityRepository.save(identityEntity);
 
         EmailPasswordCredentialEntity emailPasswordCredentialEntity = EmailPasswordCredentialEntity.create(
                 identityEntity,
                 email.value(),
-                hashedPassword,
-                now
+                hashedPassword
         );
         emailPasswordCredentialRepository.save(emailPasswordCredentialEntity);
 
@@ -63,34 +64,31 @@ public class AuthService {
     }
 
     // TODO: Credential 객체가 늘어나면 CredentialManager 같은 클래스로 관리하기
-    @Transactional(readOnly = true)
+    @Transactional
     public SignInResult signIn(SignInRequest request) {
 
         Email email = Email.of(request.email());
         Password rawPassword = Password.of(request.rawPassword());
 
-        String hashedPassword = passwordEncoder.encode(rawPassword.value());
-
         EmailPasswordCredentialEntity credentialEntityByEmail = emailPasswordCredentialRepository.findByEmail(email.value())
-                .orElseThrow(() -> new AuthenticationFailedException("사용자가 없습니다."));
+                .orElseThrow(AuthenticationFailedException::new);
 
-        boolean isMatched = passwordEncoder.matches(
-                rawPassword.value(),
-                credentialEntityByEmail.getHashedPassword()
-        );
-
-        if (!isMatched) {
-            throw new AuthenticationFailedException("사용자가 없습니다.");
-        }
+        isMatchedByPassword(rawPassword.value(), credentialEntityByEmail.getHashedPassword());
 
         Instant now = Instant.now(clock);
         IdentityEntity identityEntityById = identityRepository.findById(credentialEntityByEmail.getIdentityEntity().getId())
-                .orElseThrow(() -> new AuthenticationFailedException("사용자가 없습니다.")
-        );
+                .orElseThrow(AuthenticationFailedException::new);
+        identityEntityById.updateLastSignInAt(now);
+
         String newAccessToken = jwtProvider.createAccessToken(identityEntityById.getId(), identityEntityById.getRole(), now);
         String newRefreshToken = refreshTokenGenerator.generateSecureRandom();
         String hashedRefreshToken = refreshTokenGenerator.generateHashedRefreshToken(newRefreshToken);
-        valkeyRepository.saveRefreshToken(hashedRefreshToken, String.valueOf(credentialEntityByEmail.getIdentityEntity().getId()));
+
+        try {
+            valkeyRepository.saveRefreshToken(hashedRefreshToken, String.valueOf(credentialEntityByEmail.getIdentityEntity().getId()));
+        } catch (Exception e) {
+            throw new RefreshTokenStorageException(e);
+        }
 
         return identityMapper.toSignInResult(newAccessToken, newRefreshToken);
     }
@@ -99,40 +97,59 @@ public class AuthService {
     public void signOut(Long identityId, String refreshToken) {
 
         String hashedRefreshTokenHash = refreshTokenGenerator.generateHashedRefreshToken(refreshToken);
-        String identityIdByToken = valkeyRepository.findIdentityId(hashedRefreshTokenHash);
 
-        if (identityIdByToken == null) {
-            return;
+        try {
+            String identityIdByToken = valkeyRepository.findIdentityId(hashedRefreshTokenHash);
+
+            if (identityIdByToken == null) {
+                return;
+            }
+
+            if (identityId == null || !identityId.toString().equals(identityIdByToken)) {
+                throw new AuthenticationFailedException();
+            }
+
+            valkeyRepository.delete(hashedRefreshTokenHash);
+        } catch (Exception e) {
+            throw new RefreshTokenStorageException(e);
         }
-
-        if (identityId == null || !identityId.toString().equals(identityIdByToken)) {
-            throw new AuthenticationFailedException("사용자가 없습니다.");
-        }
-
-        valkeyRepository.delete(hashedRefreshTokenHash);
     }
 
     @Transactional(readOnly = true)
     public RefreshResult refresh(String refreshToken) {
         String hashedRefreshToken = refreshTokenGenerator.generateHashedRefreshToken(refreshToken);
-        String identityIdByToken = valkeyRepository.findIdentityId(hashedRefreshToken);
+        String identityIdByToken;
+        try {
+            identityIdByToken = valkeyRepository.findIdentityId(hashedRefreshToken);
+        } catch (Exception e) {
+            throw new RefreshTokenStorageException(e);
+        }
 
         if (identityIdByToken == null) {
             throw new AuthenticationFailedException("로그인이 필요합니다.");
         }
 
-        IdentityEntity identityEntityById = identityRepository.findById(Long.parseLong(identityIdByToken)).orElseThrow(
-                () -> new AuthenticationFailedException("사용자가 없습니다.")
-        );
+        IdentityEntity identityEntityById = identityRepository.findById(Long.parseLong(identityIdByToken))
+                .orElseThrow(AuthenticationFailedException::new);
 
         Instant now = Instant.now(clock);
         String newAccessToken = jwtProvider.createAccessToken(identityEntityById.getId(), identityEntityById.getRole(), now);
         String newRefreshToken = refreshTokenGenerator.generateSecureRandom();
         String newHashedRefreshToken = refreshTokenGenerator.generateHashedRefreshToken(newRefreshToken);
 
-        valkeyRepository.delete(hashedRefreshToken);
-        valkeyRepository.saveRefreshToken(newHashedRefreshToken, String.valueOf(identityEntityById.getId()));
+        try {
+            valkeyRepository.delete(hashedRefreshToken);
+            valkeyRepository.saveRefreshToken(newHashedRefreshToken, String.valueOf(identityEntityById.getId()));
+        } catch (Exception e) {
+            throw new RefreshTokenStorageException(e);
+        }
 
         return identityMapper.toRefreshResult(newAccessToken, newRefreshToken);
+    }
+
+    private void isMatchedByPassword(String rawPassword, String hashedPassword) {
+        if (!passwordEncoder.matches(rawPassword, hashedPassword)) {
+            throw new AuthenticationFailedException();
+        }
     }
 }

@@ -14,8 +14,6 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-import java.time.Instant;
-
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -33,13 +31,8 @@ public class EmailPasswordCredentialEntity {
     private String email;
     @Column(nullable = false)
     private String hashedPassword;
-    Instant createdAt;
 
-    public static EmailPasswordCredentialEntity create(IdentityEntity identityEntity, String email, String hashedPassword, Instant createdAt) {
-        return new EmailPasswordCredentialEntity(null, identityEntity, email, hashedPassword, createdAt);
-    }
-
-    public static EmailPasswordCredentialEntity restore(Long id, IdentityEntity identityEntity, String email, String hashedPassword, Instant createdAt) {
-        return new EmailPasswordCredentialEntity(id, identityEntity, email, hashedPassword, createdAt);
+    public static EmailPasswordCredentialEntity create(IdentityEntity identityEntity, String email, String hashedPassword) {
+        return new EmailPasswordCredentialEntity(null, identityEntity, email, hashedPassword);
     }
 }

@@ -10,6 +10,10 @@ public class AuthenticationFailedException extends RuntimeException{
         super(message);
     }
 
+    public AuthenticationFailedException(Throwable cause) {
+        super("Authentication failed", cause);
+    }
+
     public AuthenticationFailedException(String message, Throwable cause) {
         super(message, cause);
     }
