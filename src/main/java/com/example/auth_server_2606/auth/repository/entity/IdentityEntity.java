@@ -55,4 +55,21 @@ public class IdentityEntity {
     public void updateLastSignInAt(Instant now) {
         this.lastSignInAt = now;
     }
+
+    public boolean isRemoved() {
+        return status == IdentityStatus.REMOVED;
+    }
+
+    public void remove(Instant now) {
+        if (!canRemove()) {
+            throw new IllegalStateException("삭제 할 수 없는 상태입니다.");
+        }
+
+        this.status = IdentityStatus.REMOVED;
+        this.updatedAt = now;
+    }
+
+    private boolean canRemove() {
+        return status != IdentityStatus.REMOVED;
+    }
 }

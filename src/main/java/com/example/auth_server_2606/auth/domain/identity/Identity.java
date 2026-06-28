@@ -39,6 +39,17 @@ public class Identity {
         return new Identity(id, role, status, createdAt, updatedAt, lastSignInAt);
     }
 
+    public void remove(Instant now) {
+        if (!canRemove()) {
+            throw new IllegalStateException("삭제 할 수 없는 상태입니다.");
+        }
+
+        this.status = IdentityStatus.REMOVED;
+        this.updatedAt = now;
+    }
+
+    // TODO: role 변화 메서드 생성하기
+
     public Long getId() {
         return id;
     }
@@ -63,8 +74,6 @@ public class Identity {
         return lastSignInAt;
     }
 
-    // TODO: role과 status 변화 메서드 생성하기
-
     @Override
     public boolean equals(Object obj) {
         if (this == obj) {
@@ -87,5 +96,9 @@ public class Identity {
     @Override
     public int hashCode() {
         return (id == null) ? System.identityHashCode(this) : id.hashCode();
+    }
+
+    private boolean canRemove() {
+        return status != IdentityStatus.REMOVED;
     }
 }

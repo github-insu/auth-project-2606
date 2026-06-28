@@ -78,6 +78,10 @@ public class AuthService {
         Instant now = Instant.now(clock);
         IdentityEntity identityEntityById = identityRepository.findById(credentialEntityByEmail.getIdentityEntity().getId())
                 .orElseThrow(AuthenticationFailedException::new);
+
+        if (identityEntityById.isRemoved()) {
+            throw new AuthenticationFailedException("사용자가 없습니다.");
+        }
         identityEntityById.updateLastSignInAt(now);
 
         String newAccessToken = jwtProvider.createAccessToken(identityEntityById.getId(), identityEntityById.getRole(), now);
@@ -110,6 +114,27 @@ public class AuthService {
             }
 
             valkeyRepository.delete(hashedRefreshTokenHash);
+        } catch (Exception e) {
+            throw new RefreshTokenStorageException(e);
+        }
+    }
+
+    @Transactional
+    public void secession(Long identityId, String refreshToken) {
+        IdentityEntity identityEntityById = identityRepository.findById(identityId)
+                .orElseThrow(AuthenticationFailedException::new);
+
+        identityRemove(identityEntityById);
+
+        String hashedRefreshToken = refreshTokenGenerator.generateHashedRefreshToken(refreshToken);
+        try {
+            String identityIdByToken = valkeyRepository.findIdentityId(hashedRefreshToken);
+
+            if (identityIdByToken == null) {
+                return;
+            }
+
+            valkeyRepository.delete(hashedRefreshToken);
         } catch (Exception e) {
             throw new RefreshTokenStorageException(e);
         }
@@ -151,5 +176,21 @@ public class AuthService {
         if (!passwordEncoder.matches(rawPassword, hashedPassword)) {
             throw new AuthenticationFailedException();
         }
+    }
+
+    private void identityRemove(IdentityEntity identityEntity) {
+
+        Identity identityById = Identity.restore(
+                identityEntity.getId(),
+                identityEntity.getRole(),
+                identityEntity.getStatus(),
+                identityEntity.getCreatedAt(),
+                identityEntity.getUpdatedAt(),
+                identityEntity.getLastSignInAt()
+        );
+
+        Instant now = Instant.now(clock);
+        identityById.remove(now);
+        identityEntity.remove(now);
     }
 }

@@ -19,6 +19,7 @@ import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -60,6 +61,13 @@ public class AuthController {
                         @CookieValue("refreshToken") String refreshToken) {
 
         authService.signOut(identityId, refreshToken);
+    }
+
+    @DeleteMapping("/auth/secession")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void secession(@AuthenticationPrincipal Long identityId,
+                          @CookieValue("refreshToken") String refreshToken) {
+        authService.secession(identityId, refreshToken);
     }
 
     @PostMapping("/auth/refresh")
